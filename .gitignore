@@ -1,12 +1,25 @@
 *.docx
 *.tmp
 ~$*
-.ipynb_checkpoints/
+.DS_Store
 
+# Python
 __pycache__/
 *.pyc
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Jupyter
 .ipynb_checkpoints/
-.DS_Store
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Bulk / regenerable data - keep out of git (large files, reproducible by
 # re-running the pipeline). Figures are the exception: they're small and
