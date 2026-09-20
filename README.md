@@ -61,6 +61,39 @@ The project transforms raw lexical data into a **semantic vector space** and bui
 
 ---
 
+## 📈 Results at a glance
+
+| Question | Result |
+|---|---|
+| Dataset after cleaning | **14,377 phrases** across 10 main / 51 sub-categories |
+| Classical ML baseline (best macro-F1) | Random Forest — **0.332** macro-F1, 0.701 weighted-F1 |
+| Embedding space | 384-d `all-MiniLM-L6-v2`, shape `(14377, 384)`, L2-normalized |
+| Clustering | Hierarchical k=5 wins on silhouette (**0.076**) but is 99.9% one cluster |
+| Semantic search | On-topic, correctly-filtered top-5 results for every demo query |
+| Category discovery | ARI **0.0006** / NMI **0.0014** vs. the hand-made taxonomy |
+
+Full numbers and caveats are in each phase below.
+
+<br>
+
+---
+
+## 🧰 Tech stack
+
+| Layer | Tools |
+|---|---|
+| Language | Python 3.10+ |
+| Data | pandas, numpy, openpyxl |
+| Classical ML | scikit-learn (TF-IDF, Logistic Regression, LinearSVC, Random Forest) |
+| Embeddings | sentence-transformers (`all-MiniLM-L6-v2`) |
+| Clustering | scikit-learn, scipy, UMAP (`umap-learn`) |
+| Visualization | matplotlib, seaborn |
+| Tooling | pytest, ruff, black, GitHub Actions |
+
+<br>
+
+---
+
 ## 🏗 Project Pipeline
 
 <br>
