@@ -431,7 +431,7 @@ All three demos retrieve clearly on-topic, correctly-filtered results — a good
 ## 📁 Project Structure
 
 ```text
-cefr-project/
+cefr-lexical-intelligence/
 │
 ├── data/
 │   ├── raw/
@@ -453,15 +453,12 @@ cefr-project/
 │   │   ├── representative_samples.csv  # closest samples to each cluster centroid
 │   │   ├── nearest_examples.csv        # phrase/level/category for representative samples
 │   │   └── embedding_projections.csv   # sample_id, pca_1/2, umap_1/2 (reused, never recomputed)
-│   │
 │   ├── figures/                        # all PNG plots from Phases 2, 3, 6
 │   └── output/                         # all CSV/TXT reports from Phases 2, 3, 6, 8
 │
-├── experiments/
+├── experiments/                        # local scratch runs (git-ignored)
 │   └── clustering/
-│       ├── intermediate_results/
-│       ├── model_search_results/       # per-k KMeans label files (k=2..10)
-│       └── experimental_plots/
+│       └── model_search_results/       # per-k KMeans label files (k=2..10)
 │
 ├── notebooks/                          # optional — not required to run the pipeline
 │   ├── 01_clean_data.ipynb
@@ -474,6 +471,7 @@ cefr-project/
 │   └── 08_category_discovery.ipynb
 │
 ├── src/
+│   ├── __init__.py
 │   ├── data_cleaning.py        # Phase 1
 │   ├── eda.py                  # Phase 2
 │   ├── ml_models.py            # Phase 3
@@ -483,14 +481,51 @@ cefr-project/
 │   ├── search.py               # Phase 7
 │   └── category_discovery.py   # Phase 8
 │
-├── main.py
-├── requirements.txt
+├── tests/
+│   ├── test_data_cleaning.py
+│   └── test_pipeline_structure.py
+│
+├── .github/workflows/ci.yml    # lint + format + test CI
+│
+├── main.py                     # end-to-end pipeline runner
+├── pyproject.toml              # metadata, deps and tool config
+├── requirements.txt            # full runtime dependencies
+├── requirements-dev.txt        # lightweight test/lint dependencies
 ├── README.md
-└── .gitignore
+├── CONTRIBUTING.md
+├── CHANGELOG.md
+├── SECURITY.md
+├── CODE_OF_CONDUCT.md
+├── LICENSE
+├── .gitignore
+├── .gitattributes
+└── .editorconfig
 ```
 
 <br>
 
 ---
+
+## 🤝 Contributing
+
+Contributions are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup
+instructions, the project conventions and how to add a phase. In short:
+
+```bash
+pip install -r requirements-dev.txt
+ruff check . && black --check . && pytest
+```
+
+Please also read the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).
+
+## 🙏 Acknowledgements
+
+- Dataset: TOEFL vocabulary list with CEFR levels and topic categories.
+- Embeddings: [`sentence-transformers/all-MiniLM-L6-v2`](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2).
+- Built with pandas, scikit-learn, UMAP, matplotlib and seaborn.
 
 
