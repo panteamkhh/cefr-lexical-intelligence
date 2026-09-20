@@ -34,18 +34,11 @@ EXPERIMENTAL_PLOTS_DIR = EXPERIMENTS_DIR / "experimental_plots"
 # Load Embedding Artifacts
 # ============================================================
 
-embeddings = np.load(
-    EMBEDDING_DIR / "embeddings.npy"
-)
+embeddings = np.load(EMBEDDING_DIR / "embeddings.npy")
 
-metadata = pd.read_csv(
-    EMBEDDING_DIR / "metadata.csv"
-)
+metadata = pd.read_csv(EMBEDDING_DIR / "metadata.csv")
 
-with open(
-    EMBEDDING_DIR / "embedding_config.json",
-    encoding="utf-8"
-) as f:
+with open(EMBEDDING_DIR / "embedding_config.json", encoding="utf-8") as f:
     config = json.load(f)
 
 # ============================================================
@@ -85,10 +78,7 @@ sample_ids = np.arange(len(embeddings))
 # Task 1 - PCA Projection
 # ============================================================
 
-pca = PCA(
-    n_components=2,
-    random_state=42
-)
+pca = PCA(n_components=2, random_state=42)
 
 pca_embeddings = pca.fit_transform(embeddings)
 
@@ -109,11 +99,7 @@ plt.close()
 # ============================================================
 
 umap_model = umap.UMAP(
-    n_components=2,
-    n_neighbors=15,
-    min_dist=0.1,
-    metric="cosine",
-    random_state=42
+    n_components=2, n_neighbors=15, min_dist=0.1, metric="cosine", random_state=42
 )
 
 umap_embeddings = umap_model.fit_transform(embeddings)
@@ -143,10 +129,7 @@ projection_df = pd.DataFrame(
     }
 )
 
-projection_df.to_csv(
-    CLUSTERING_DIR / "embedding_projections.csv",
-    index=False
-)
+projection_df.to_csv(CLUSTERING_DIR / "embedding_projections.csv", index=False)
 
 print(" Projection files saved.")
 
@@ -159,22 +142,12 @@ k_values = range(2, 11)
 kmeans_models = {}
 
 for k in k_values:
-    kmeans = KMeans(
-        n_clusters=k,
-        random_state=42,
-        n_init=10
-    )
+    kmeans = KMeans(n_clusters=k, random_state=42, n_init=10)
     labels = kmeans.fit_predict(embeddings)
     kmeans_models[k] = kmeans
 
-    pd.DataFrame(
-        {
-            "sample_id": sample_ids,
-            "cluster": labels
-        }
-    ).to_csv(
-        MODEL_SEARCH_DIR / f"kmeans_k{k}_labels.csv",
-        index=False
+    pd.DataFrame({"sample_id": sample_ids, "cluster": labels}).to_csv(
+        MODEL_SEARCH_DIR / f"kmeans_k{k}_labels.csv", index=False
     )
 
 print(" KMeans clustering completed (search artifacts in experiments/).")
@@ -183,22 +156,12 @@ print(" KMeans clustering completed (search artifacts in experiments/).")
 # Task 2 - DBSCAN Clustering
 # ============================================================
 
-dbscan = DBSCAN(
-    eps=0.5,
-    min_samples=5,
-    metric="cosine"
-)
+dbscan = DBSCAN(eps=0.5, min_samples=5, metric="cosine")
 
 dbscan_labels = dbscan.fit_predict(embeddings)
 
-pd.DataFrame(
-    {
-        "sample_id": sample_ids,
-        "cluster": dbscan_labels
-    }
-).to_csv(
-    CLUSTERING_DIR / "dbscan_labels.csv",
-    index=False
+pd.DataFrame({"sample_id": sample_ids, "cluster": dbscan_labels}).to_csv(
+    CLUSTERING_DIR / "dbscan_labels.csv", index=False
 )
 
 print(" DBSCAN clustering completed.")
@@ -207,22 +170,12 @@ print(" DBSCAN clustering completed.")
 # Task 2 - Hierarchical Clustering
 # ============================================================
 
-hierarchical = AgglomerativeClustering(
-    n_clusters=5,
-    metric="cosine",
-    linkage="average"
-)
+hierarchical = AgglomerativeClustering(n_clusters=5, metric="cosine", linkage="average")
 
 hierarchical_labels = hierarchical.fit_predict(embeddings)
 
-pd.DataFrame(
-    {
-        "sample_id": sample_ids,
-        "cluster": hierarchical_labels
-    }
-).to_csv(
-    CLUSTERING_DIR / "hierarchical_labels.csv",
-    index=False
+pd.DataFrame({"sample_id": sample_ids, "cluster": hierarchical_labels}).to_csv(
+    CLUSTERING_DIR / "hierarchical_labels.csv", index=False
 )
 
 print(" Hierarchical clustering completed.")
@@ -255,9 +208,7 @@ def evaluate_clustering(algorithm, labels, k=None):
         embeddings_eval = embeddings
         labels_eval = labels
 
-    silhouette = silhouette_score(
-        embeddings_eval, labels_eval, metric="cosine"
-    )
+    silhouette = silhouette_score(embeddings_eval, labels_eval, metric="cosine")
     davies_bouldin = davies_bouldin_score(embeddings_eval, labels_eval)
     calinski_harabasz = calinski_harabasz_score(embeddings_eval, labels_eval)
 
@@ -268,7 +219,7 @@ def evaluate_clustering(algorithm, labels, k=None):
             "silhouette": silhouette,
             "davies_bouldin": davies_bouldin,
             "calinski_harabasz": calinski_harabasz,
-            "num_clusters": len(valid_clusters)
+            "num_clusters": len(valid_clusters),
         }
     )
 
@@ -286,10 +237,7 @@ evaluate_clustering(algorithm="Hierarchical", labels=hierarchical_labels, k=5)
 metrics_df = pd.DataFrame(metrics_results)
 metrics_df = metrics_df.sort_values(by="silhouette", ascending=False).reset_index(drop=True)
 
-metrics_df.to_csv(
-    CLUSTERING_DIR / "comparison_table.csv",
-    index=False
-)
+metrics_df.to_csv(CLUSTERING_DIR / "comparison_table.csv", index=False)
 
 print(metrics_df)
 
@@ -305,14 +253,8 @@ best_kmeans_row = kmeans_only.sort_values("silhouette", ascending=False).iloc[0]
 best_kmeans_k = int(best_kmeans_row["k"])
 best_kmeans_labels = kmeans_models[best_kmeans_k].labels_
 
-pd.DataFrame(
-    {
-        "sample_id": sample_ids,
-        "cluster": best_kmeans_labels
-    }
-).to_csv(
-    CLUSTERING_DIR / "kmeans_labels.csv",
-    index=False
+pd.DataFrame({"sample_id": sample_ids, "cluster": best_kmeans_labels}).to_csv(
+    CLUSTERING_DIR / "kmeans_labels.csv", index=False
 )
 
 print(f" Best KMeans result saved (k={best_kmeans_k}).")
@@ -325,12 +267,10 @@ best_result = metrics_df.iloc[0]
 
 best_model_entry = {
     "algorithm": best_result["algorithm"],
-    "k": (
-        int(best_result["k"]) if not pd.isna(best_result["k"]) else None
-    ),
+    "k": (int(best_result["k"]) if not pd.isna(best_result["k"]) else None),
     "silhouette": float(best_result["silhouette"]),
     "davies_bouldin": float(best_result["davies_bouldin"]),
-    "calinski_harabasz": float(best_result["calinski_harabasz"])
+    "calinski_harabasz": float(best_result["calinski_harabasz"]),
 }
 
 all_results_entries = [
@@ -340,7 +280,7 @@ all_results_entries = [
         "silhouette": float(row["silhouette"]),
         "davies_bouldin": float(row["davies_bouldin"]),
         "calinski_harabasz": float(row["calinski_harabasz"]),
-        "num_clusters": int(row["num_clusters"])
+        "num_clusters": int(row["num_clusters"]),
     }
     for _, row in metrics_df.iterrows()
 ]
@@ -348,7 +288,7 @@ all_results_entries = [
 cluster_metrics = {
     "best_model": best_model_entry,
     "all_results": all_results_entries,
-    "selection_criterion": "highest_silhouette_score"
+    "selection_criterion": "highest_silhouette_score",
 }
 
 with open(CLUSTERING_DIR / "cluster_metrics.json", "w", encoding="utf-8") as f:
@@ -360,16 +300,14 @@ with open(CLUSTERING_DIR / "cluster_metrics.json", "w", encoding="utf-8") as f:
 
 clustering_config = {
     "selected_algorithm": best_model_entry["algorithm"],
-    "selected_parameters": {
-        "k": best_model_entry["k"]
-    },
+    "selected_parameters": {"k": best_model_entry["k"]},
     "embedding_model": config.get("model", "unknown"),
     "num_samples": len(metadata),
     "final_metrics": {
         "silhouette": best_model_entry["silhouette"],
         "davies_bouldin": best_model_entry["davies_bouldin"],
-        "calinski_harabasz": best_model_entry["calinski_harabasz"]
-    }
+        "calinski_harabasz": best_model_entry["calinski_harabasz"],
+    },
 }
 
 with open(CLUSTERING_DIR / "clustering_config.json", "w", encoding="utf-8") as f:
@@ -405,17 +343,9 @@ else:
 final_labels = np.asarray(final_labels)
 
 # Save final labels - sample_id + cluster only, as specified.
-final_labels_df = pd.DataFrame(
-    {
-        "sample_id": sample_ids,
-        "cluster": final_labels
-    }
-)
+final_labels_df = pd.DataFrame({"sample_id": sample_ids, "cluster": final_labels})
 
-final_labels_df.to_csv(
-    CLUSTERING_DIR / "final_cluster_labels.csv",
-    index=False
-)
+final_labels_df.to_csv(CLUSTERING_DIR / "final_cluster_labels.csv", index=False)
 
 # ============================================================
 # Representative Samples
@@ -446,11 +376,7 @@ for cluster_id in unique_clusters:
         distance = float(distances[local_idx])
 
         representatives.append(
-            {
-                "cluster": int(cluster_id),
-                "sample_id": sample_idx,
-                "distance_to_centroid": distance
-            }
+            {"cluster": int(cluster_id), "sample_id": sample_idx, "distance_to_centroid": distance}
         )
 
         row = metadata.iloc[sample_idx]
@@ -461,21 +387,15 @@ for cluster_id in unique_clusters:
                 "main_category": row.get("main_category", None),
                 "sub_category": row.get("sub_category", None),
                 "cluster": int(cluster_id),
-                "distance": distance
+                "distance": distance,
             }
         )
 
 representatives_df = pd.DataFrame(representatives)
-representatives_df.to_csv(
-    CLUSTERING_DIR / "representative_samples.csv",
-    index=False
-)
+representatives_df.to_csv(CLUSTERING_DIR / "representative_samples.csv", index=False)
 
 nearest_examples_df = pd.DataFrame(nearest_examples)
-nearest_examples_df.to_csv(
-    CLUSTERING_DIR / "nearest_examples.csv",
-    index=False
-)
+nearest_examples_df.to_csv(CLUSTERING_DIR / "nearest_examples.csv", index=False)
 
 print(" Representative samples and nearest examples saved.")
 
@@ -484,13 +404,7 @@ print(" Representative samples and nearest examples saved.")
 # ============================================================
 
 plt.figure(figsize=(8, 6))
-plt.scatter(
-    umap_embeddings[:, 0],
-    umap_embeddings[:, 1],
-    c=final_labels,
-    s=10,
-    cmap="tab10"
-)
+plt.scatter(umap_embeddings[:, 0], umap_embeddings[:, 1], c=final_labels, s=10, cmap="tab10")
 plt.title(f"{best_algorithm} Cluster Visualization")
 plt.xlabel("UMAP-1")
 plt.ylabel("UMAP-2")

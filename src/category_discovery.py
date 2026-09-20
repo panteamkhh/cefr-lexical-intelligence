@@ -62,6 +62,7 @@ print("\nMain-category %% per cluster:\n", pct.round(1))
 counts.to_csv(OUTPUT_DIR / "category_discovery_crosstab_counts.csv")
 pct.round(2).to_csv(OUTPUT_DIR / "category_discovery_crosstab_pct.csv")
 
+
 # ============================================================
 # Purity & entropy per cluster (w.r.t. original main_category taxonomy)
 # ============================================================
@@ -75,12 +76,14 @@ def row_entropy(row):
     return entropy(p, base=2)
 
 
-cluster_summary = pd.DataFrame({
-    "size": counts.sum(axis=1),
-    "dominant_main_category": counts.idxmax(axis=1),
-    "purity_vs_taxonomy": counts.apply(purity, axis=1),
-    "entropy_bits": counts.apply(row_entropy, axis=1),
-})
+cluster_summary = pd.DataFrame(
+    {
+        "size": counts.sum(axis=1),
+        "dominant_main_category": counts.idxmax(axis=1),
+        "purity_vs_taxonomy": counts.apply(purity, axis=1),
+        "entropy_bits": counts.apply(row_entropy, axis=1),
+    }
+)
 
 # ============================================================
 # Discovered label per cluster: top representative phrases + dominant
@@ -107,8 +110,14 @@ dominant_sub_category = (
 
 cluster_summary = cluster_summary.join(signatures).join(dominant_sub_category)
 cluster_summary = cluster_summary[
-    ["size", "dominant_main_category", "dominant_sub_category",
-     "purity_vs_taxonomy", "entropy_bits", "signature_phrases"]
+    [
+        "size",
+        "dominant_main_category",
+        "dominant_sub_category",
+        "purity_vs_taxonomy",
+        "entropy_bits",
+        "signature_phrases",
+    ]
 ]
 
 print("\nCluster interpretation:\n")

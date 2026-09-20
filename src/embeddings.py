@@ -27,9 +27,7 @@ phrases = df["phrase"].tolist()
 # =========================
 # Load Embedding Model
 # =========================
-model = SentenceTransformer(
-    "sentence-transformers/all-MiniLM-L6-v2"
-)
+model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
 
 # =========================
@@ -104,14 +102,10 @@ config = {
     "dimension": 384,
     "normalize_embeddings": True,
     "dataset": "clean_dataset.xlsx",
-    "num_samples": len(df)
+    "num_samples": len(df),
 }
 
-with open(
-    EMBEDDING_DIR / "embedding_config.json",
-    "w",
-    encoding="utf-8"
-) as f:
+with open(EMBEDDING_DIR / "embedding_config.json", "w", encoding="utf-8") as f:
     json.dump(config, f, indent=4, ensure_ascii=False)
 
 

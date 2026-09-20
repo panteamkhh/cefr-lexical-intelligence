@@ -106,9 +106,7 @@ else:
 # -------------------------
 if "level" in df.columns:
     imbalance_ratio = level_counts.max() / level_counts.min()
-    print(
-        f"\nCEFR class imbalance ratio (max/min count): {imbalance_ratio:.2f}"
-    )
+    print(f"\nCEFR class imbalance ratio (max/min count): {imbalance_ratio:.2f}")
     if imbalance_ratio > 3:
         print(
             "  Significant class imbalance detected across CEFR levels — "

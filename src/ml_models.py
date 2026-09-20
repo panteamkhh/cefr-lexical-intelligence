@@ -48,9 +48,9 @@ labels = df["level"]
 # 3. TF-IDF Vectorization
 # =========================
 tfidf = TfidfVectorizer(
-    max_features=8000,   # limit vocabulary size
+    max_features=8000,  # limit vocabulary size
     ngram_range=(1, 2),  # unigrams + bigrams
-    min_df=2             # ignore very rare terms
+    min_df=2,  # ignore very rare terms
 )
 
 X = tfidf.fit_transform(texts)
@@ -61,11 +61,7 @@ print("TF-IDF shape:", X.shape)
 # 4. Train/Test Split
 # =========================
 X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    labels,
-    test_size=0.2,
-    random_state=42,
-    stratify=labels  # keep class distribution balanced
+    X, labels, test_size=0.2, random_state=42, stratify=labels  # keep class distribution balanced
 )
 
 print("Train shape:", X_train.shape)
@@ -78,11 +74,7 @@ print("Test shape:", X_test.shape)
 models = {
     "Logistic Regression": LogisticRegression(max_iter=1000),
     "Linear SVM": LinearSVC(),
-    "Random Forest": RandomForestClassifier(
-        n_estimators=200,
-        random_state=42,
-        n_jobs=-1
-    )
+    "Random Forest": RandomForestClassifier(n_estimators=200, random_state=42, n_jobs=-1),
 }
 
 
@@ -111,7 +103,7 @@ for name, model in models.items():
         "f1_macro": f1_macro,
         "f1_weighted": f1_weighted,
         "predictions": y_pred,
-        "model": model
+        "model": model,
     }
 
     # Print report
@@ -121,15 +113,17 @@ for name, model in models.items():
 # =========================
 # 7. Compare Models
 # =========================
-df_results = pd.DataFrame([
-    {
-        "model": name,
-        "accuracy": res["accuracy"],
-        "f1_macro": res["f1_macro"],
-        "f1_weighted": res["f1_weighted"]
-    }
-    for name, res in results.items()
-]).sort_values(by="f1_weighted", ascending=False)
+df_results = pd.DataFrame(
+    [
+        {
+            "model": name,
+            "accuracy": res["accuracy"],
+            "f1_macro": res["f1_macro"],
+            "f1_weighted": res["f1_weighted"],
+        }
+        for name, res in results.items()
+    ]
+).sort_values(by="f1_weighted", ascending=False)
 
 print("\n=== Model Comparison ===")
 print(df_results)
@@ -149,10 +143,7 @@ y_pred_svm = results[best_model_name]["predictions"]
 
 cm = confusion_matrix(y_test, y_pred_svm)
 
-disp = ConfusionMatrixDisplay(
-    confusion_matrix=cm,
-    display_labels=best_model.classes_
-)
+disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=best_model.classes_)
 
 disp.plot(xticks_rotation=45)
 plt.title("Confusion Matrix - Linear SVM")
@@ -170,10 +161,7 @@ y_pred_rf = results["Random Forest"]["predictions"]
 
 cm = confusion_matrix(y_test, y_pred_rf)
 
-disp = ConfusionMatrixDisplay(
-    confusion_matrix=cm,
-    display_labels=rf_model.classes_
-)
+disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=rf_model.classes_)
 
 disp.plot(xticks_rotation=45)
 plt.title("Confusion Matrix - Random Forest")

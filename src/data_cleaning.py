@@ -39,9 +39,7 @@ def clean_dataset(file_path, save_path):
     # -------------------------
     # Drop incidental index/counter columns (e.g. "#", "unnamed: 0")
     # -------------------------
-    index_like_cols = [
-        c for c in df.columns if c == "#" or c.startswith("unnamed")
-    ]
+    index_like_cols = [c for c in df.columns if c == "#" or c.startswith("unnamed")]
     if index_like_cols:
         print("Dropping index-like columns before dedup:", index_like_cols)
         df = df.drop(columns=index_like_cols)
@@ -51,19 +49,13 @@ def clean_dataset(file_path, save_path):
     # -------------------------
     df = df.dropna(subset=["phrase"])
 
-    df["phrase"] = (
-        df["phrase"]
-        .astype(str)
-        .str.lower()
-        .str.strip()
-    )
+    df["phrase"] = df["phrase"].astype(str).str.lower().str.strip()
 
     # -------------------------
     # Deduplicate on the MEANINGFUL content columns only
     # -------------------------
     dedup_subset = [
-        c for c in ["phrase", "level", "main category", "sub category"]
-        if c in df.columns
+        c for c in ["phrase", "level", "main category", "sub category"] if c in df.columns
     ]
     before = len(df)
     df = df.drop_duplicates(subset=dedup_subset)

@@ -29,7 +29,7 @@ CEFR_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2"]
 metadata = pd.read_csv(EMBEDDING_DIR / "metadata.csv")
 metadata = metadata.reset_index(drop=True)
 metadata["sample_id"] = metadata.index  # 0-based row position, matches
-                                         # every clustering artifact below
+# every clustering artifact below
 
 proj = pd.read_csv(CLUSTERING_DIR / "embedding_projections.csv")
 
@@ -79,12 +79,14 @@ def analyze(df, label, save_prefix):
         p = p[p > 0]
         return entropy(p, base=2)
 
-    summary = pd.DataFrame({
-        "size": counts.sum(axis=1),
-        "dominant_level": counts.idxmax(axis=1),
-        "purity": counts.apply(purity, axis=1),
-        "entropy_bits": counts.apply(cluster_entropy, axis=1),
-    })
+    summary = pd.DataFrame(
+        {
+            "size": counts.sum(axis=1),
+            "dominant_level": counts.idxmax(axis=1),
+            "purity": counts.apply(purity, axis=1),
+            "entropy_bits": counts.apply(cluster_entropy, axis=1),
+        }
+    )
     print("\nCluster CEFR summary:\n", summary)
 
     # --- Mismatch analysis: phrases far from their cluster's CEFR norm ---
@@ -139,9 +141,7 @@ level_nunique = metadata.groupby("phrase")["level"].nunique()
 conflicting_phrases = level_nunique[level_nunique > 1]
 if len(conflicting_phrases) > 0:
     conflict_rows = metadata[metadata["phrase"].isin(conflicting_phrases.index)]
-    conflict_rows.sort_values("phrase").to_csv(
-        OUTPUT_DIR / "cefr_level_conflicts.csv", index=False
-    )
+    conflict_rows.sort_values("phrase").to_csv(OUTPUT_DIR / "cefr_level_conflicts.csv", index=False)
     print(
         f"\n⚠️  {len(conflicting_phrases)} phrases have conflicting CEFR levels "
         f"in the source data ({len(conflict_rows)} rows). "
