@@ -114,7 +114,10 @@ cluster_summary = cluster_summary[
 print("\nCluster interpretation:\n")
 for cluster_id, row in cluster_summary.iterrows():
     print(f"Cluster {cluster_id} (n={row['size']}):")
-    print(f"  Closest existing category : {row['dominant_main_category']} / {row['dominant_sub_category']}")
+    print(
+        f"  Closest existing category : {row['dominant_main_category']} "
+        f"/ {row['dominant_sub_category']}"
+    )
     print(f"  Purity vs that category   : {row['purity_vs_taxonomy']:.2f}")
     print(f"  Signature phrases         : {row['signature_phrases']}")
     print()

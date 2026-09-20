@@ -2,26 +2,16 @@
 # Imports
 # ============================================================
 
-from pathlib import Path
 import json
+from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 import umap
-
+from sklearn.cluster import DBSCAN, AgglomerativeClustering, KMeans
 from sklearn.decomposition import PCA
-from sklearn.cluster import (
-    KMeans,
-    DBSCAN,
-    AgglomerativeClustering
-)
-
-from sklearn.metrics import (
-    silhouette_score,
-    davies_bouldin_score,
-    calinski_harabasz_score
-)
+from sklearn.metrics import calinski_harabasz_score, davies_bouldin_score, silhouette_score
 from sklearn.metrics.pairwise import cosine_distances
 
 # ============================================================
@@ -54,7 +44,6 @@ metadata = pd.read_csv(
 
 with open(
     EMBEDDING_DIR / "embedding_config.json",
-    "r",
     encoding="utf-8"
 ) as f:
     config = json.load(f)
@@ -392,7 +381,7 @@ print(" Clustering evaluation completed.")
 # Task 5 - Cluster Analysis
 # ============================================================
 
-with open(CLUSTERING_DIR / "cluster_metrics.json", "r", encoding="utf-8") as f:
+with open(CLUSTERING_DIR / "cluster_metrics.json", encoding="utf-8") as f:
     best_config = json.load(f)
 
 best_algorithm = best_config["best_model"]["algorithm"]

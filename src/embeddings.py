@@ -1,11 +1,11 @@
 # =========================
 # Imports
 # =========================
-from pathlib import Path
 import json
+from pathlib import Path
 
-import pandas as pd
 import numpy as np
+import pandas as pd
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 

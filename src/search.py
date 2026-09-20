@@ -99,7 +99,8 @@ def search(query, top_k=10, level=None, category=None, sub_category=None):
         return df[["phrase", "level", "main_category", "sub_category", "similarity"]]
 
     results = df.sort_values("similarity", ascending=False).head(top_k)
-    return results[["phrase", "level", "main_category", "sub_category", "similarity"]].reset_index(drop=True)
+    columns = ["phrase", "level", "main_category", "sub_category", "similarity"]
+    return results[columns].reset_index(drop=True)
 
 
 if __name__ == "__main__":
