@@ -6,6 +6,8 @@
 ![NLP](https://img.shields.io/badge/NLP-Semantic%20Embeddings-green.svg)
 ![ML](https://img.shields.io/badge/ML-Clustering-orange.svg)
 ![Status](https://img.shields.io/badge/Project-Active-brightgreen.svg)
+[![CI](https://github.com/panteamkhh/cefr-lexical-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/panteamkhh/cefr-lexical-intelligence/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 </div>
 
@@ -25,6 +27,21 @@ The project transforms raw lexical data into a **semantic vector space** and bui
 - CEFR semantic analysis
 - Semantic search system
 - Category discovery
+
+<br>
+
+## 📑 Table of contents
+
+- [Overview](#-overview)
+- [Dataset](#-dataset)
+- [Results at a glance](#-results-at-a-glance)
+- [Tech stack](#-tech-stack)
+- [Quick start](#-quick-start)
+- [Project pipeline](#-project-pipeline)
+- [Core principles](#-core-principles)
+- [Project structure](#-project-structure)
+- [Contributing](#-contributing)
+- [License](#-license)
 
 <br>
 
