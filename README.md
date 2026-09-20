@@ -94,6 +94,45 @@ Full numbers and caveats are in each phase below.
 
 ---
 
+## 🚀 Quick start
+
+```bash
+git clone https://github.com/panteamkhh/cefr-lexical-intelligence.git
+cd cefr-lexical-intelligence
+
+python -m venv .venv
+# Windows (PowerShell)
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux
+source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+Run the full pipeline (Phases 1-6 and 8, in order; stops at the first failure):
+
+```bash
+python main.py
+```
+
+Run a single phase on its own, or the semantic-search demo:
+
+```bash
+python src/clustering.py
+python src/search.py
+```
+
+Lint, format and test:
+
+```bash
+pip install -r requirements-dev.txt
+ruff check . && black --check . && pytest
+```
+
+<br>
+
+---
+
 ## 🏗 Project Pipeline
 
 <br>
