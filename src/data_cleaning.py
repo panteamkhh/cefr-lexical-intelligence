@@ -1,5 +1,13 @@
-import pandas as pd
 from pathlib import Path
+
+import pandas as pd
+
+
+def _read_table(file_path: Path) -> pd.DataFrame:
+    """Read a CSV or Excel file based on its extension."""
+    if file_path.suffix.lower() in (".xlsx", ".xls"):
+        return pd.read_excel(file_path, engine="openpyxl")
+    return pd.read_csv(file_path)
 
 
 def clean_dataset(file_path, save_path):
@@ -8,7 +16,7 @@ def clean_dataset(file_path, save_path):
     # -------------------------
     # Load dataset
     # -------------------------
-    df = pd.read_excel(file_path, engine="openpyxl")
+    df = _read_table(file_path)
 
     # -------------------------
     # Standardize columns
