@@ -37,6 +37,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+import concurrent.futures
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent
@@ -137,14 +138,46 @@ def translate_azure(phrases):
     return out
 
 
-def translate(provider):
+def translate_gtx(phrases):
+    """Free Google Translate web endpoint (no key). Google-quality en->fa."""
+    base = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q="
+
+    def one(phrase):
+        for attempt in range(4):
+            try:
+                req = urllib.request.Request(base + urllib.parse.quote(phrase))
+                req.add_header("User-Agent", "Mozilla/5.0")
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                parts = data[0] if data and data[0] else []
+                text = "".join(seg[0] for seg in parts if seg and seg[0])
+                text = html.unescape(text).strip()
+                if text:
+                    return phrase, text
+            except Exception:
+                time.sleep(0.6 * (attempt + 1))
+        return phrase, None
+
+    out = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        for i, (src, tr) in enumerate(ex.map(one, phrases), start=1):
+            if tr:
+                out[src] = tr
+            if i % 100 == 0:
+                print(f"  gtx: {i}/{len(phrases)}")
+    return out
+
+
+def translate(provider, only_chunk=None):
     prepare()  # ensure chunks exist
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    fn = {"google": translate_google, "azure": translate_azure}[provider]
+    fn = {"google": translate_google, "azure": translate_azure, "gtx": translate_gtx}[provider]
 
     done = 0
     for meta in manifest["chunks"]:
         name = meta["file"]
+        if only_chunk and name != only_chunk:
+            continue
         src_path = CHUNK_DIR / name
         out_path = CHUNK_DIR / name.replace(".txt", ".fa.json")
         if out_path.exists():
@@ -191,14 +224,15 @@ def merge():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=["prepare", "translate", "merge", "all"], nargs="?", default="prepare")
-    ap.add_argument("--provider", choices=["google", "azure"], default="google")
+    ap.add_argument("--provider", choices=["google", "azure", "gtx"], default="google")
+    ap.add_argument("--chunk", default=None, help="only translate this chunk file, e.g. chunk_0001.txt")
     ap.add_argument("--rebuild", action="store_true", help="regenerate chunk files")
     args = ap.parse_args()
 
     if args.command == "prepare":
         prepare(rebuild=args.rebuild)
     elif args.command == "translate":
-        translate(args.provider)
+        translate(args.provider, only_chunk=args.chunk)
     elif args.command == "merge":
         merge()
     else:
