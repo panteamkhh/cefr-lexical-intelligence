@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>دربارهٔ پروژه — واژه‌یاب CEFR</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230ea5e9'/%3E%3Ctext x='50' y='70' font-size='54' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EW%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/site.css" />
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("cefr-theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+<style>
+  .eyebrow {
+    display: inline-block;
+    font-size: 12.5px; font-weight: 700; color: var(--brand);
+    letter-spacing: 0.5px; margin: 0 0 10px;
+  }
+  .about .lead { color: var(--muted); font-size: 14.5px; margin: 0 0 30px; max-width: 820px; line-height: 1.95; }
+  .section-title { font-size: 15px; font-weight: 800; margin: 0 0 16px; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 40px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 16px; text-align: center; transition: transform 0.15s, border-color 0.15s, box-shadow 0.2s; }
+  .stat:hover { transform: translateY(-3px); border-color: var(--brand); box-shadow: var(--shadow); }
+  .stat .num { font-size: 23px; font-weight: 800; background: linear-gradient(90deg, var(--brand), var(--brand-2)); -webkit-background-clip: text; background-clip: text; color: transparent; direction: ltr; }
+  .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+  .analyses { display: grid; grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); gap: 14px; margin-bottom: 38px; }
+  .analysis { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; transition: transform 0.15s, border-color 0.15s, box-shadow 0.2s; }
+  .analysis:hover { transform: translateY(-3px); border-color: var(--brand); box-shadow: var(--shadow); }
+  .analysis .k { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 9px; background: rgba(14, 165, 233, 0.12); color: var(--brand); font-weight: 800; font-size: 12.5px; margin-bottom: 10px; }
+  .analysis h3 { font-size: 14.5px; font-weight: 700; margin: 0 0 6px; }
+  .analysis p { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.85; }
+
+  .link-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+  .link-card { display: flex; align-items: center; gap: 12px; text-decoration: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; color: var(--text); transition: transform 0.15s, border-color 0.15s, background 0.15s; }
+  .link-card:hover { transform: translateY(-2px); border-color: var(--brand); background: var(--card-hover); }
+  .link-card .ic { font-size: 20px; }
+  .link-card .t { font-size: 13.5px; font-weight: 700; display: block; }
+  .link-card .d { font-size: 11.5px; color: var(--muted); display: block; direction: ltr; text-align: left; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">
+      <span class="logo-mark">W</span>
+      <span class="logo-text">واژه‌یاب <b>CEFR</b></span>
+    </a>
+    <nav class="nav" aria-label="ناوبری">
+      <a class="nav-link" href="index.html">واژه‌یاب</a>
+      <a class="nav-link active" href="about.html" aria-current="page">دربارهٔ پروژه</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" title="تغییر تم روشن / تاریک" aria-label="تغییر تم">🌙</button>
+  </div>
+</header>
+
+<main class="wrap about">
+  <section class="hero">
+    <span class="eyebrow">دربارهٔ پروژه</span>
+    <h1>از فهرست خام واژگان تا یک سامانهٔ <span class="grad">هوشمند تحلیل واژگان</span></h1>
+    <p class="lead">
+      هدف این پروژه، تبدیل مجموعه‌ای از واژگان انگلیسی به یک «فضای معنایی» است تا بتوان واژه‌ها را بر اساس
+      موضوع و سطح مرجع اروپایی (CEFR) دسته‌بندی، جست‌وجو و مرور کرد. این وب‌سایت لایهٔ کاربردی همان سامانه است:
+      انتخاب دسته و سطح، و مرور واژه‌ها به‌صورت فلش‌کارت. تمام مراحل تحلیل — از پاک‌سازی داده تا خوشه‌بندی و
+      جست‌وجوی معنایی — روی همین مجموعه انجام شده است.
+    </p>
+  </section>
+
+  <div class="stat-grid">
+    <div class="stat"><div class="num">۱۴٬۳۷۷</div><div class="lbl">واژه پس از پاک‌سازی</div></div>
+    <div class="stat"><div class="num">A1–C2</div><div class="lbl">۶ سطح CEFR</div></div>
+    <div class="stat"><div class="num">۱۰</div><div class="lbl">دستهٔ اصلی</div></div>
+    <div class="stat"><div class="num">۵۱</div><div class="lbl">زیردسته</div></div>
+    <div class="stat"><div class="num">۳۸۴</div><div class="lbl">بُعد بردار معنایی</div></div>
+    <div class="stat"><div class="num">۱۰۸:۱</div><div class="lbl">نسبت عدم‌توازن طبقه‌ها</div></div>
+  </div>
+
+  <h2 class="section-title">تحلیل‌های آماری و یادگیری ماشین</h2>
+  <div class="analyses">
+    <div class="analysis">
+      <span class="k">۱</span>
+      <h3>پاک‌سازی داده</h3>
+      <p>حذف ۴۷۱ ردیف تکراری، یکسان‌سازی و نرمال‌سازی متن، و بازبینی ۱۳۰ واژه با سطح متناقض.</p>
+    </div>
+    <div class="analysis">
+      <span class="k">۲</span>
+      <h3>تحلیل اکتشافی (EDA)</h3>
+      <p>توزیع سطوح (B1 با ۹٬۸۴۶ واژه غالب)، توزیع ۱۰ دستهٔ اصلی و طول عبارات (میانگین ۱٫۶۴ واژه).</p>
+    </div>
+    <div class="analysis">
+      <span class="k">۳</span>
+      <h3>یادگیری ماشین کلاسیک</h3>
+      <p>ویژگی TF-IDF و مدل‌های Random Forest، Linear SVM و Logistic Regression؛ بهترین macro-F1 ≈ ۰٫۳۳.</p>
+    </div>
+    <div class="analysis">
+      <span class="k">۴</span>
+      <h3>بردارهای معنایی</h3>
+      <p>مدل all-MiniLM-L6-v2 با بردارهای ۳۸۴بُعدی نرمال‌شده؛ پایهٔ جست‌وجوی معنایی و خوشه‌بندی.</p>
+    </div>
+    <div class="analysis">
+      <span class="k">۵</span>
+      <h3>خوشه‌بندی</h3>
+      <p>مقایسهٔ KMeans (k=۲ تا ۱۰)، DBSCAN و Hierarchical؛ مدل برتر Hierarchical با k=۵ و silhouette ≈ ۰٫۰۷۶.</p>
+    </div>
+    <div class="analysis">
+      <span class="k">۶</span>
+      <h3>تحلیل CEFR</h3>
+      <p>بررسی همسویی سطوح با خوشه‌ها با معیارهای purity و entropy و مقایسهٔ k-means با k=۲.</p>
+    </div>
+    <div class="analysis">
+      <span class="k">۷</span>
+      <h3>جست‌وجوی معنایی</h3>
+      <p>بازیابی نزدیک‌ترین واژه‌ها با شباهت کسینوسی و امکان فیلتر بر اساس سطح و دسته.</p>
+    </div>
+    <div class="analysis">
+      <span class="k">۸</span>
+      <h3>کشف دسته</h3>
+      <p>هم‌سنجی خوشه‌های کشف‌شده با طبقه‌بندی دستی؛ ARI ≈ ۰٫۰۰۰۶ و NMI ≈ ۰٫۰۰۱۴.</p>
+    </div>
+  </div>
+
+  <h2 class="section-title">دیتاست و کد</h2>
+  <div class="link-cards">
+    <a class="link-card" href="https://www.kaggle.com/datasets/panteamohamadkhani/toefl-cefr-vocabulary" target="_blank" rel="noopener">
+      <span class="ic">📊</span>
+      <span><span class="t">دیتاست در Kaggle</span><span class="d">toefl-cefr-vocabulary</span></span>
+    </a>
+    <a class="link-card" href="https://github.com/panteamkhh/cefr-lexical-intelligence" target="_blank" rel="noopener">
+      <span class="ic">🐙</span>
+      <span><span class="t">مخزن GitHub</span><span class="d">cefr-lexical-intelligence</span></span>
+    </a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-name">پانته‌آ محمدخانی</span>
+      <span class="footer-note">پروژهٔ هوش واژگانی CEFR — تحلیل واژگان بر پایهٔ سطوح CEFR</span>
+    </div>
+    <div class="footer-links">
+      <a class="gh-link" href="https://github.com/panteamkhh" target="_blank" rel="noopener" aria-label="گیت‌هاب پانته‌آ محمدخانی">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById("themeBtn");
+    function apply(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      btn.textContent = t === "dark" ? "☀️" : "🌙";
+      try { localStorage.setItem("cefr-theme", t); } catch (e) {}
+    }
+    apply(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+    btn.addEventListener("click", function () {
+      var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      apply(cur === "dark" ? "light" : "dark");
+    });
+  })();
+</script>
+</body>
+</html>

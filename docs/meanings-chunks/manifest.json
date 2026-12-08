@@ -1,0 +1,67 @@
+{
+  "chunk_size": 1000,
+  "total_phrases": 14247,
+  "total_chunks": 15,
+  "chunks": [
+    {
+      "file": "chunk_0001.txt",
+      "count": 1000
+    },
+    {
+      "file": "chunk_0002.txt",
+      "count": 1000
+    },
+    {
+      "file": "chunk_0003.txt",
+      "count": 1000
+    },
+    {
+      "file": "chunk_0004.txt",
+      "count": 1000
+    },
+    {
+      "file": "chunk_0005.txt",
+      "count": 1000
+    },
+    {
+      "file": "chunk_0006.txt",
+      "count": 1000
+    },
+    {
+      "file": "chunk_0007.txt",
+      "count": 1000
+    },
+    {
+      "file": "chunk_0008.txt",
+      "count": 1000
+    },
+    {
+      "file": "chunk_0009.txt",
+      "count": 1000
+    },
+    {
+      "file": "chunk_0010.txt",
+      "count": 1000
+    },
+    {
+      "file": "chunk_0011.txt",
+      "count": 1000
+    },
+    {
+      "file": "chunk_0012.txt",
+      "count": 1000
+    },
+    {
+      "file": "chunk_0013.txt",
+      "count": 1000
+    },
+    {
+      "file": "chunk_0014.txt",
+      "count": 1000
+    },
+    {
+      "file": "chunk_0015.txt",
+      "count": 247
+    }
+  ]
+}

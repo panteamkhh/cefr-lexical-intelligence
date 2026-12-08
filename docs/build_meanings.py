@@ -1,31 +1,31 @@
-"""Pre-generate Persian meanings for every phrase and bundle them as a static file.
+"""Chunked, resumable build of Persian meanings from a reliable translator.
 
-Why: the free MyMemory endpoint (used at runtime as a fallback) is rate-limited
-to ~5,000 chars/day, which is far too small for this dataset (~150,000 chars).
-Generating the translations once, at build time, removes the runtime limit and
-keeps the site fully static for GitHub Pages.
+The dataset has ~15,000 phrases (~150,000 chars). Free MyMemory was low quality
+and rate-limited, so this pipeline is chunk-based and uses a reputable MT API
+(Google Cloud Translation v2 or Azure/Microsoft Translator). Results are cached
+per 1,000-phrase chunk, so a run is resumable and you can inspect/verify chunk
+by chunk before merging into the site.
 
-The API key is read from an environment variable and is NEVER written to disk
-or committed. Usage (choose ONE provider):
+Commands
+--------
+  python docs/build_meanings.py prepare
+      Split all unique phrases into docs/meanings-chunks/chunk_0001.txt ...
+      (1,000 phrases per file) + manifest.json. Idempotent.
 
-  # Google Cloud Translation v2 (free tier: 500,000 chars / month)
-  $env:GOOGLE_TRANSLATE_API_KEY = "AIza..."
-  python docs/build_meanings.py --provider google
+  python docs/build_meanings.py translate --provider google
+  python docs/build_meanings.py translate --provider azure
+      Translate every chunk that has no .fa.json yet. Resumable.
 
-  # Azure / Microsoft Translator (free tier: 2,000,000 chars / month)
-  $env:AZURE_TRANSLATOR_KEY    = "..."
-  $env:AZURE_TRANSLATOR_REGION = "westeurope"   # required for regional keys
-  python docs/build_meanings.py --provider azure
+  python docs/build_meanings.py merge
+      Combine all chunk_XXXX.fa.json into docs/meanings-fa.js.
 
-  # MyMemory (no key, very low daily limit; use --limit to resume over days)
-  $env:MYMEMORY_EMAIL = "you@example.com"        # optional, raises the limit
-  python docs/build_meanings.py --provider mymemory --limit 400
+  python docs/build_meanings.py all --provider google
+      prepare + translate + merge.
 
-Outputs:
-  docs/meanings-cache.json   resumable cache (phrase -> Persian)
-  docs/meanings-fa.js        window.MEANINGS_FA = { ... }  (loaded by the page)
-
-Re-running is safe and resumable: already-cached phrases are skipped.
+API keys (env vars, never written to disk / committed)
+  Google : GOOGLE_TRANSLATE_API_KEY   (free tier 500,000 chars / month)
+  Azure  : AZURE_TRANSLATOR_KEY  [, AZURE_TRANSLATOR_REGION]
+           (free tier 2,000,000 chars / month)
 """
 
 import argparse
@@ -42,13 +42,16 @@ from pathlib import Path
 DOCS = Path(__file__).resolve().parent
 REPO = DOCS.parent
 METADATA = REPO / "data" / "embeddings" / "metadata.csv"
-CACHE = DOCS / "meanings-cache.json"
+CHUNK_DIR = DOCS / "meanings-chunks"
+MANIFEST = CHUNK_DIR / "manifest.json"
 OUT_JS = DOCS / "meanings-fa.js"
 
+CHUNK_SIZE = 1000
 BATCH_SEGMENTS = 100
 BATCH_CHARS = 20000
 
 
+# ---------------------------------------------------------------- sources
 def load_phrases():
     seen = {}
     with METADATA.open(encoding="utf-8", newline="") as f:
@@ -56,37 +59,50 @@ def load_phrases():
             p = (row.get("phrase") or "").strip()
             if p:
                 seen.setdefault(p.lower(), p)
-    return seen
+    return list(seen.values())
 
 
-def load_cache():
-    if CACHE.exists():
-        try:
-            data = json.loads(CACHE.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                return data
-        except Exception:
-            pass
-    return {}
+def prepare(rebuild=False):
+    CHUNK_DIR.mkdir(exist_ok=True)
+    phrases = load_phrases()
+    chunks = [phrases[i:i + CHUNK_SIZE] for i in range(0, len(phrases), CHUNK_SIZE)]
+
+    manifest = {"chunk_size": CHUNK_SIZE, "total_phrases": len(phrases),
+                "total_chunks": len(chunks), "chunks": []}
+
+    for idx, chunk in enumerate(chunks, start=1):
+        name = f"chunk_{idx:04d}.txt"
+        path = CHUNK_DIR / name
+        if rebuild or not path.exists():
+            path.write_text("\n".join(chunk) + "\n", encoding="utf-8")
+        manifest["chunks"].append({"file": name, "count": len(chunk)})
+
+    MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Prepared {len(chunks)} chunks x {CHUNK_SIZE} -> {CHUNK_DIR}")
+    print(f"Total unique phrases: {len(phrases)}")
 
 
-def save_cache(cache):
-    CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=0), encoding="utf-8")
-
-
-def write_js(cache):
-    body = json.dumps(cache, ensure_ascii=False, separators=(",", ":"))
-    OUT_JS.write_text("window.MEANINGS_FA = " + body + ";\n", encoding="utf-8")
-
-
-def http_post_json(url, payload, headers=None):
+# ---------------------------------------------------------------- translate
+def _http_post_json(url, payload, headers=None):
     data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=data, method="POST")
     req.add_header("Content-Type", "application/json")
     for k, v in (headers or {}).items():
         req.add_header(k, v)
-    with urllib.request.urlopen(req, timeout=60) as resp:
+    with urllib.request.urlopen(req, timeout=90) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def _batches(items):
+    cur, chars = [], 0
+    for it in items:
+        if cur and (len(cur) >= BATCH_SEGMENTS or chars + len(it) > BATCH_CHARS):
+            yield cur
+            cur, chars = [], 0
+        cur.append(it)
+        chars += len(it)
+    if cur:
+        yield cur
 
 
 def translate_google(phrases):
@@ -95,13 +111,11 @@ def translate_google(phrases):
         sys.exit("ERROR: set GOOGLE_TRANSLATE_API_KEY")
     url = "https://translation.googleapis.com/language/translate/v2?key=" + urllib.parse.quote(key)
     out = {}
-    for batch in batches(phrases):
+    for batch in _batches(phrases):
         payload = {"q": batch, "source": "en", "target": "fa", "format": "text"}
-        res = http_post_json(url, payload)
-        trs = res["data"]["translations"]
-        for src, tr in zip(batch, trs):
+        res = _http_post_json(url, payload)
+        for src, tr in zip(batch, res["data"]["translations"]):
             out[src] = html.unescape(tr["translatedText"]).strip()
-        print(f"  google: +{len(batch)} ({len(out)}/{len(phrases)})")
     return out
 
 
@@ -115,96 +129,81 @@ def translate_azure(phrases):
     if region:
         headers["Ocp-Apim-Subscription-Region"] = region
     out = {}
-    for batch in batches(phrases):
+    for batch in _batches(phrases):
         payload = [{"Text": s} for s in batch]
-        res = http_post_json(url, payload, headers)
+        res = _http_post_json(url, payload, headers)
         for src, item in zip(batch, res):
             out[src] = item["translations"][0]["text"].strip()
-        print(f"  azure: +{len(batch)} ({len(out)}/{len(phrases)})")
     return out
 
 
-def translate_mymemory(phrases, limit):
-    email = os.environ.get("MYMEMORY_EMAIL", "")
-    out = {}
-    for i, src in enumerate(phrases):
-        if limit and len(out) >= limit:
-            print(f"  mymemory: reached --limit {limit}; resume later.")
-            break
-        q = urllib.parse.urlencode({
-            "q": src, "langpair": "en|fa", "de": email or "anonymous@example.com",
-        })
+def translate(provider):
+    prepare()  # ensure chunks exist
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    fn = {"google": translate_google, "azure": translate_azure}[provider]
+
+    done = 0
+    for meta in manifest["chunks"]:
+        name = meta["file"]
+        src_path = CHUNK_DIR / name
+        out_path = CHUNK_DIR / name.replace(".txt", ".fa.json")
+        if out_path.exists():
+            done += 1
+            continue
+        phrases = [ln for ln in src_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        if not phrases:
+            continue
+        print(f"[{name}] translating {len(phrases)} phrases via {provider} ...")
+        result = {}
+        for attempt in range(3):
+            try:
+                result = fn(phrases)
+                break
+            except Exception as e:
+                print(f"  attempt {attempt + 1} failed: {e}")
+                time.sleep(3)
+        if not result:
+            print(f"  ! {name} failed, leaving for next run")
+            continue
+        out_path.write_text(json.dumps(result, ensure_ascii=False, indent=0), encoding="utf-8")
+        done += 1
+        print(f"  saved {out_path.name} ({done}/{len(manifest['chunks'])})")
+    print(f"Translated {done}/{len(manifest['chunks'])} chunks.")
+    merge()
+
+
+# ---------------------------------------------------------------- merge
+def merge():
+    CHUNK_DIR.mkdir(exist_ok=True)
+    merged = {}
+    for p in sorted(CHUNK_DIR.glob("chunk_*.fa.json")):
         try:
-            with urllib.request.urlopen(
-                "https://api.mymemory.translated.net/get?" + q, timeout=30
-            ) as resp:
-                j = json.loads(resp.read().decode("utf-8"))
+            merged.update(json.loads(p.read_text(encoding="utf-8")))
         except Exception as e:
-            print(f"  mymemory: error on '{src}': {e}; stopping.")
-            break
-        t = (j.get("responseData") or {}).get("translatedText", "")
-        if t and "MYMEMORY WARNING" not in t.upper():
-            out[src] = html.unescape(t).strip()
-        else:
-            print("  mymemory: daily limit reached; stopping. Resume tomorrow.")
-            break
-        if (i + 1) % 50 == 0:
-            print(f"  mymemory: {i + 1} done")
-        time.sleep(0.3)
-    return out
-
-
-def batches(phrases):
-    cur, chars = [], 0
-    for p in phrases:
-        if cur and (len(cur) >= BATCH_SEGMENTS or chars + len(p) > BATCH_CHARS):
-            yield cur
-            cur, chars = [], 0
-        cur.append(p)
-        chars += len(p)
-    if cur:
-        yield cur
+            print(f"skip {p.name}: {e}")
+    OUT_JS.write_text(
+        "window.MEANINGS_FA = " + json.dumps(merged, ensure_ascii=False, separators=(",", ":")) + ";\n",
+        encoding="utf-8",
+    )
+    print(f"Merged {len(merged)} meanings -> {OUT_JS}")
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--provider", choices=["google", "azure", "mymemory"], default="google")
-    ap.add_argument("--limit", type=int, default=0, help="max phrases this run (mymemory)")
+    ap.add_argument("command", choices=["prepare", "translate", "merge", "all"], nargs="?", default="prepare")
+    ap.add_argument("--provider", choices=["google", "azure"], default="google")
+    ap.add_argument("--rebuild", action="store_true", help="regenerate chunk files")
     args = ap.parse_args()
 
-    phrases = load_phrases()
-    cache = load_cache()
-    pending = [p for p in phrases if p not in cache]
-
-    print(f"unique phrases : {len(phrases)}")
-    print(f"already cached : {len(cache)}")
-    print(f"pending        : {len(pending)}")
-    if not pending:
-        write_js(cache)
-        print("Nothing to do. Wrote", OUT_JS)
-        return
-
-    provider = args.provider
-    print(f"provider       : {provider}")
-
-    fresh = {}
-    for attempt in range(3):
-        try:
-            if provider == "google":
-                fresh = translate_google(pending)
-            elif provider == "azure":
-                fresh = translate_azure(pending)
-            else:
-                fresh = translate_mymemory(pending, args.limit)
-            break
-        except Exception as e:
-            print(f"attempt {attempt + 1} failed: {e}")
-            time.sleep(3)
-
-    cache.update({k: v for k, v in fresh.items() if v})
-    save_cache(cache)
-    write_js(cache)
-    print(f"\nDone. cached {len(cache)}/{len(phrases)} -> {OUT_JS}")
+    if args.command == "prepare":
+        prepare(rebuild=args.rebuild)
+    elif args.command == "translate":
+        translate(args.provider)
+    elif args.command == "merge":
+        merge()
+    else:
+        prepare(rebuild=args.rebuild)
+        translate(args.provider)
 
 
 if __name__ == "__main__":
